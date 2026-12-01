@@ -25,4 +25,5 @@ npm run dev
 - [x] DAY38 장바구니를 Zustand로 — cartStore : create · set
 - [x] DAY39 메뉴 불러오기와 가볍게 — useFetch · memo · useCallback · lazy
 - [x] DAY40 가게 소개 페이지 — cafe-intro(Next.js), metadata · title.template, 메뉴 페이지
-- [ ] DAY41 데이터에 타입 — cafe-types(TypeScript), 분류 union · MenuItem interface · 합계 함수
+- [x] DAY41 데이터에 타입 — cafe-types(TypeScript), 분류 union · MenuItem interface · 합계 함수
+- [ ] DAY42 TypeScript 붙이기 — MenuCard.tsx · cartStore.ts, tsc 검사
