@@ -3,14 +3,14 @@ import type { MenuItem } from "../types.ts";
 
 // store의 모양 — 담은 메뉴의 배열(cart)과 바꾸는 함수 셋
 type CartState = {
-  cart: TODO 4;
+  cart: MenuItem[];
   addToCart: (menu: MenuItem) => void;
-  removeFromCart: (index: TODO 6) => void;
+  removeFromCart: (index: number) => void;
   clearCart: () => void;
 };
 
 // 장바구니 store — create 뒤 꺾쇠에 store의 모양(CartState)을 적습니다
-export const useCartStore = create<TODO 5>()((set) => ({
+export const useCartStore = create<CartState>()((set) => ({
   cart: [],
 
   // 담기 — 메뉴 객체를 끝에 더한 새 배열
