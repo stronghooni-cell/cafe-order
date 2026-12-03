@@ -4,22 +4,22 @@
 USE oz_cafe;
 
 -- ① 읽기 — 분류가 커피인 메뉴의 이름과 값
-SELECT name, price FROM menus TODO 1 category = '커피';
+SELECT name, price FROM menus WHERE category = '커피';
 
 -- ② 넣기 — 8번 메뉴 레몬 마들렌
-TODO 2 menus (id, name, price, category, description) VALUES
+INSERT INTO menus (id, name, price, category, description) VALUES
   (8, '레몬 마들렌', 3000, '디저트', '레몬 향 버터 마들렌');
 
 -- ③ 고치기 — 8번 메뉴의 값을 3200원으로
-UPDATE menus TODO 3 price = 3200 WHERE id = 8;
+UPDATE menus SET price = 3200 WHERE id = 8;
 SELECT id, name, price FROM menus WHERE id = 8;
 
 -- ④ 지우기 — 넣어 본 8번 메뉴
-DELETE TODO 4 menus WHERE id = 8;
+DELETE FROM menus WHERE id = 8;
 SELECT COUNT(*) FROM menus;
 
 -- ⑤ 잇기 — 1번 주문에 담긴 메뉴의 이름과 값
 SELECT m.name, m.price
 FROM order_items oi
-TODO 5 menus m ON oi.menu_id = TODO 6
+JOIN menus m ON oi.menu_id = m.id
 WHERE oi.order_id = 1;
