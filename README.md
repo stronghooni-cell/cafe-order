@@ -1,6 +1,6 @@
 # 오즈 카페 — 동네 카페 주문 앱
 
-1인 창업가 개발부트캠프 7기 React 파트 누적 과제입니다. 날마다 기능을 하나씩 더합니다.
+1인 창업가 개발부트캠프 7기 「오즈 카페 함께 만들기」 과제입니다. 날마다 기능을 하나씩 더합니다.
 
 ## 실행 방법
 
@@ -26,4 +26,6 @@ npm run dev
 - [x] DAY39 메뉴 불러오기와 가볍게 — useFetch · memo · useCallback · lazy
 - [x] DAY40 가게 소개 페이지 — cafe-intro(Next.js), metadata · title.template, 메뉴 페이지
 - [x] DAY41 데이터에 타입 — cafe-types(TypeScript), 분류 union · MenuItem interface · 합계 함수
-- [ ] DAY42 TypeScript 붙이기 — MenuCard.tsx · cartStore.ts, tsc 검사
+- [x] DAY42 TypeScript 붙이기 — MenuCard.tsx · cartStore.ts, tsc 검사
+- [x] DAY43 메뉴와 주문을 테이블로 — db/cafe-model.md(테이블 세 개 · 기본키 · 외래키 · 관계), db/cafe.sql(같은 설계의 SQL — DAY44에 실행)
+- [ ] DAY44 메뉴와 주문을 SQL로 읽고 쓰기 — db/queries.sql(SELECT · INSERT · UPDATE · DELETE · JOIN)
