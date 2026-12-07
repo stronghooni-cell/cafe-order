@@ -4,7 +4,7 @@
 USE oz_cafe;
 
 -- ① 주문 수와 매출 합계
-SELECT COUNT(*) AS orders, sum(total) AS sales FROM orders;
+SELECT COUNT(*) AS orders, SUM(total) AS sales FROM orders;
 
 -- ② 메뉴마다 담긴 수 — 많이 담긴 메뉴부터
 SELECT m.name, COUNT(*) AS sold
