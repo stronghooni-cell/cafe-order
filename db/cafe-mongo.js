@@ -7,7 +7,7 @@
 use oz_cafe
 
 // ① 넣기(여럿) — 메뉴 일곱 (db/cafe.sql의 menus와 같은 값, _id는 메뉴 번호)
-db.menus.TODO 1([
+db.menus.insertMany([
   { _id: 1, name: "아메리카노", price: 4000, category: "커피",
     description: "깊고 고소한 기본 커피" },
   { _id: 2, name: "카페 라테", price: 4500, category: "커피",
@@ -25,7 +25,7 @@ db.menus.TODO 1([
 ])
 
 // ② 넣기(하나) — 1번 주문 : 담은 메뉴는 items 배열에, 합계 · 주문한 때와 함께
-db.orders.TODO 2({
+db.orders.insertOne({
   items: [
     { menuId: 1, name: "아메리카노", price: 4000 },
     { menuId: 6, name: "소금빵", price: 3500 }
@@ -36,16 +36,16 @@ db.orders.TODO 2({
 
 // ③ 조건으로 읽기 — 커피 가운데 4500원 이상, 이름과 값만
 db.menus.find(
-  { category: "커피", price: { TODO 3: 4500 } },
+  { category: "커피", price: { $gte: 4500 } },
   { name: 1, price: 1, _id: 0 }
 )
 
 // ④ 문서 안의 필드로 읽기 — 소금빵이 담긴 주문의 합계
-db.orders.find({ TODO 4: "소금빵" }, { total: 1, _id: 0 })
+db.orders.find({ "items.name": "소금빵" }, { total: 1, _id: 0 })
 
 // ⑤ 고치기 — 아메리카노 값을 4200원으로
-db.menus.updateOne({ name: "아메리카노" }, { TODO 5: { price: 4200 } })
+db.menus.updateOne({ name: "아메리카노" }, { $set: { price: 4200 } })
 
 // ⑥ 지우기 — 유자차를 지우고 남은 메뉴 수
-db.menus.TODO 6({ name: "유자차" })
+db.menus.deleteOne({ name: "유자차" })
 db.menus.countDocuments({})
