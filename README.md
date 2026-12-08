@@ -30,4 +30,5 @@ npm run dev
 - [x] DAY43 메뉴와 주문을 테이블로 — db/cafe-model.md(테이블 세 개 · 기본키 · 외래키 · 관계), db/cafe.sql(같은 설계의 SQL — DAY44에 실행)
 - [x] DAY44 메뉴와 주문을 SQL로 읽고 쓰기 — db/queries.sql(SELECT · INSERT · UPDATE · DELETE · JOIN)
 - [x] DAY45 판매 통계와 주문 한 묶음 — db/stats.sql(GROUP BY · ORDER BY · HAVING · 트랜잭션)
-- [ ] DAY46 메뉴와 주문을 MongoDB 문서로 — db/cafe-mongo.js(insertMany · insertOne · find · updateOne · deleteOne)
+- [x] DAY46 메뉴와 주문을 MongoDB 문서로 — db/cafe-mongo.js(insertMany · insertOne · find · updateOne · deleteOne)
+- [ ] DAY47 카페 표를 다시 설계하기 — db/cafe_v2.sql(분류 표로 정규화 · 수량 · NOT NULL · 복합 기본키 · ON DELETE CASCADE)
