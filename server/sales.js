@@ -1,10 +1,10 @@
 // server/sales.js — 메뉴와 주문을 함께 읽어 매출 요약 쓰기 (DAY49)
-import { readFile, writeFile, mkdir } from 'node:TODO 1';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 try {
   // ① 함께 읽기 — 두 파일을 함께 시작하고, 둘 다 끝날 때까지 기다림
-  const texts = TODO 2 Promise.TODO 3([
+  const texts = await Promise.all([
     readFile(path.join('..', 'public', 'menus.json'), 'utf8'),
     readFile(path.join('data', 'orders.json'), 'utf8'),
   ]);
@@ -22,12 +22,12 @@ try {
   lines.forEach((line) => console.log(line));
 
   // ③ 쓰기 — out 폴더가 없으면 만들고 요약 파일을 씀
-  await mkdir('out', { TODO 4: true });
+  await mkdir('out', { recursive: true });
   const salesPath = path.join('out', 'sales.txt');
   await writeFile(salesPath, lines.join('\n') + '\n');
   console.log(`${salesPath}에 매출 요약을 썼습니다`);
-} TODO 5 (err) {
-  if (err.TODO 6 === 'ENOENT') {
+} catch (err) {
+  if (err.code === 'ENOENT') {
     console.log(`파일이 없습니다 — ${err.path}`);
   } else {
     throw err; // 생각하지 못한 오류는 다시 던짐
