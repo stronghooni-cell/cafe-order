@@ -2,8 +2,9 @@
   "name": "cafe-server",
   "version": "1.0.0",
   "private": true,
-  "type": "TODO 1",
+  "type": "module",
   "scripts": {
-    "report": "node report.js"
+    "report": "node report.js",
+    "sales": "node sales.js"
   }
 }
