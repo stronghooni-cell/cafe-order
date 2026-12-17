@@ -5,7 +5,7 @@ import { env } from './env.ts';
 import { Menu, Order } from './models.ts';
 
 const uri = env('MONGODB_URI'); // Atlas 연결 문자열 — .env.local에 없으면 이름을 알려 주고 멈춤
-await mongoose.TODO 4(uri, { dbName: 'oz_cafe' });
+await mongoose.connect(uri, { dbName: 'oz_cafe' });
 
 // ① 조건으로 읽기 — 커피 가운데 4500원 이상 (DAY46 ③과 같은 조건)
 const coffees = await Menu.find(
@@ -15,13 +15,13 @@ const coffees = await Menu.find(
 coffees.forEach((m) => console.log(m.name, m.price));
 
 // ② 넣기 — 8번 메뉴 레몬 마들렌
-await Menu.TODO 5({
+await Menu.create({
   _id: 8, name: '레몬 마들렌', price: 3000,
   category: '디저트', description: '레몬 향 버터 마들렌',
 });
 
 // ③ 고치기 — 8번 메뉴의 값을 3200원으로 ($set은 Mongoose가 붙임)
-const updated = await Menu.TODO 6({ _id: 8 }, { price: 3200 });
+const updated = await Menu.updateOne({ _id: 8 }, { price: 3200 });
 console.log(updated.matchedCount, updated.modifiedCount);
 
 // ④ 주문 넣고 찾기 — 담은 메뉴는 배열, "items.name"으로 찾기

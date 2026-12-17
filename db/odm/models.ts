@@ -19,10 +19,10 @@ export interface IOrder {
 }
 
 // 스키마 — 실행할 때 Mongoose가 문서를 검사하는 규칙 (interface와 같은 모양으로)
-const menuSchema = new mongoose.TODO 1<IMenu>({
+const menuSchema = new mongoose.Schema<IMenu>({
   _id: Number,
   name: { type: String, required: true, unique: true },
-  price: { type: Number, TODO 2: true },
+  price: { type: Number, required: true },
   category: { type: String, required: true },
   description: String,
 });
@@ -33,5 +33,5 @@ const orderSchema = new mongoose.Schema<IOrder>({
   createdAt: { type: Date, default: Date.now }, // 넣을 때의 시각
 });
 
-export const Menu = mongoose.TODO 3<IMenu>('Menu', menuSchema);
+export const Menu = mongoose.model<IMenu>('Menu', menuSchema);
 export const Order = mongoose.model<IOrder>('Order', orderSchema);
