@@ -1,0 +1,17 @@
+{
+  "name": "cafe-odm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node validate.ts",
+    "check": "node --env-file=.env.local check.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "mongoose": "9.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2"
+  }
+}
