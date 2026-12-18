@@ -1,5 +1,5 @@
-// server/models.ts — 표를 모델로 : Menu · Order · OrderItem (DAY53)
-// db/cafe.sql(DAY43)의 표 셋 — db/orm/models.ts(DAY52)와 같은 모양
+// server/models.ts — 표를 모델로 : User를 더함 (DAY55)
+// db/cafe.sql(DAY43)의 표 셋과 auth.sql(DAY55)의 users
 import { DataTypes } from 'sequelize';
 import type {
   Model, InferAttributes, InferCreationAttributes, NonAttribute,
@@ -26,6 +26,7 @@ export interface OrderModel extends Model<
   id: number;
   total: number;
   created_at: Date;              // DATETIME 열
+  user_id: number | null;        // 외래키 — users의 id, 주문한 사람이 없으면 NULL (DAY55)
   OrderItems?: NonAttribute<OrderItemModel[]>;   // include로 함께 읽은 담긴 메뉴
 }
 
@@ -38,6 +39,17 @@ export interface OrderItemModel extends Model<
   order_id: number;              // 외래키 — orders의 id
   menu_id: number;               // 외래키 — menus의 id
   Menu?: NonAttribute<MenuModel>;   // include로 함께 읽은 메뉴
+}
+
+// 사용자 한 명 — users 표(auth.sql)의 한 행과 같은 모양 (DAY55)
+export interface UserModel extends Model<
+  InferAttributes<UserModel>,
+  InferCreationAttributes<UserModel>
+> {
+  id: number;
+  email: string;
+  name: string;
+  password_hash: string;         // bcrypt 해시 — NOT NULL이라 null이 없음
 }
 
 // 메뉴 — menus 표
@@ -54,6 +66,7 @@ export const Order = sequelize.define<OrderModel>('Order', {
   id: { type: DataTypes.INTEGER, primaryKey: true },
   total: { type: DataTypes.INTEGER, allowNull: false },
   created_at: { type: DataTypes.DATE, allowNull: false },
+  user_id: DataTypes.INTEGER,    // 주문한 사람 — 비워도 되는 열 (DAY55)
 }, { tableName: 'orders', timestamps: false });
 
 // 주문에 담긴 메뉴 — order_items 표(id와 외래키 둘)
@@ -68,3 +81,15 @@ Order.hasMany(OrderItem, { foreignKey: 'order_id' });
 OrderItem.belongsTo(Order, { foreignKey: 'order_id' });
 // 담긴 메뉴가 어느 메뉴인지 — order_items.menu_id → menus.id
 OrderItem.belongsTo(Menu, { foreignKey: 'menu_id' });
+
+// 사용자 — users 표(auth.sql) : 비밀번호 대신 해시
+export const User = sequelize.define<UserModel>('User', {
+  id: { type: DataTypes.INTEGER, primaryKey: true },
+  email: { type: DataTypes.STRING(100), allowNull: false, unique: true },
+  name: { type: DataTypes.STRING(20), allowNull: false },
+  password_hash: { type: DataTypes.STRING(60), allowNull: false },
+}, { tableName: 'users', timestamps: false });
+
+// 한 사람이 주문 여럿 — orders.user_id → users.id (auth.sql)
+User.hasMany(Order, { foreignKey: 'user_id' });
+Order.belongsTo(User, { foreignKey: 'user_id' });

@@ -1,6 +1,7 @@
-// server/routes/menus.ts — 메뉴 라우터 : /menus 주소 (DAY53)
+// server/routes/menus.ts — 메뉴 라우터 : /menus 주소 (DAY55)
 import express from 'express';
 import { Menu } from '../models.ts';
+import requireAuth from '../middlewares/auth.ts';
 
 const router = express.Router();
 
@@ -30,8 +31,8 @@ router.get('/:id', async (req, res) => {
   res.json({ data: menu });
 });
 
-// ③ 메뉴 값 고치기 — PATCH /menus/1 (본문은 {"price":4200})
-router.patch('/:id', async (req, res) => {
+// ③ 메뉴 값 고치기 — PATCH /menus/1 (로그인 필요)
+router.patch('/:id', requireAuth, async (req, res) => {
   const menu = await Menu.findByPk(req.params.id);
   if (!menu) {
     return res.status(404).json({

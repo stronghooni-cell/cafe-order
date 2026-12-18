@@ -1,6 +1,7 @@
-// server/routes/orders.ts — 주문 라우터 : /orders 주소 (DAY53)
+// server/routes/orders.ts — 주문 라우터 : /orders 주소 (DAY55)
 import express from 'express';
 import { Menu, Order, OrderItem } from '../models.ts';
+import requireAuth from '../middlewares/auth.ts';
 import type { MenuModel } from '../models.ts';
 
 const router = express.Router();
@@ -17,17 +18,18 @@ const withItems = {
   include: [{ model: Menu, attributes: ['name', 'price'] }], // 안쪽 include는 배열로
 };
 
-// ① 주문 목록 — GET /orders
-router.get('/', async (req, res) => {
+// ① 내 주문 목록 — GET /orders (로그인 필요 — 내 주문만)
+router.get('/', TODO 4, async (req, res) => {
   const orders = await Order.findAll({
+    where: { user_id: req.TODO 5!.id }, // 토큰으로 확인한 사람의 주문만
     include: withItems,
     order: [['id', 'ASC'], [OrderItem, 'id', 'ASC']],
   });
   res.json({ data: orders });
 });
 
-// ② 주문하기 — POST /orders (본문은 담은 메뉴의 번호 {"items":[3,5]})
-router.post('/', async (req, res) => {
+// ② 주문하기 — POST /orders (로그인 필요 — 본문은 {"items":[3,5]})
+router.post('/', requireAuth, async (req, res) => {
   const { items }: OrderBody = req.body ?? {};
   if (!items || items.length === 0) {
     return res.status(400).json({
@@ -54,6 +56,7 @@ router.post('/', async (req, res) => {
     id: (maxId ?? 0) + 1,
     total: total,
     created_at: new Date(),
+    user_id: req.user!.id, // 본문이 아니라 토큰으로 확인한 사람
   });
   const maxItemId: number | null = await OrderItem.max('id');
   for (let i = 0; i < picked.length; i++) {
@@ -70,12 +73,17 @@ router.post('/', async (req, res) => {
   res.status(201).json({ data: saved });
 });
 
-// ③ 주문 취소 — DELETE /orders/3 (204는 본문 없이)
-router.delete('/:id', async (req, res) => {
+// ③ 주문 취소 — DELETE /orders/3 (로그인 필요 — 내 주문만)
+router.delete('/:id', requireAuth, async (req, res) => {
   const order = await Order.findByPk(req.params.id);
   if (!order) {
     return res.status(404).json({
       error: { message: '주문을 찾을 수 없습니다' },
+    });
+  }
+  if (order.user_id !== req.user!.id) {
+    return res.status(TODO 6).json({
+      error: { message: '내 주문만 취소할 수 있습니다' },
     });
   }
   // 담긴 메뉴부터 지움 — order_items가 orders를 가리킴(외래키)

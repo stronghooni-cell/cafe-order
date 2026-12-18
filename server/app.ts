@@ -1,4 +1,4 @@
-// server/app.ts — 오즈 카페 API : 라우터 · MySQL 연결 (DAY53)
+// server/app.ts — 오즈 카페 API : 로그인 · MySQL 연결 (DAY55)
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
@@ -6,6 +6,7 @@ import { sequelize } from './db.ts';
 import logger from './middlewares/logger.ts';
 import menusRouter from './routes/menus.ts';
 import ordersRouter from './routes/orders.ts';
+import authRouter from './routes/auth.ts';
 
 const app = express();
 const PORT = Number(process.env.PORT || 8081);
@@ -27,9 +28,10 @@ app.get('/', (req, res) => {
   res.json({ data: '오즈 카페 API' });
 });
 
-// ⑤ /menus는 메뉴 라우터, /orders는 주문 라우터로
+// ⑤ /menus는 메뉴, /orders는 주문, /auth는 회원가입 · 로그인 라우터로
 app.use('/menus', menusRouter);
 app.use('/orders', ordersRouter);
+app.use('/auth', authRouter);
 
 // ⑥ 위에서 아무도 응답하지 않은 요청 — 없는 주소
 app.use((req, res) => {
