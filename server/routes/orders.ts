@@ -19,9 +19,9 @@ const withItems = {
 };
 
 // ① 내 주문 목록 — GET /orders (로그인 필요 — 내 주문만)
-router.get('/', TODO 4, async (req, res) => {
+router.get('/', requireAuth, async (req, res) => {
   const orders = await Order.findAll({
-    where: { user_id: req.TODO 5!.id }, // 토큰으로 확인한 사람의 주문만
+    where: { user_id: req.user!.id }, // 토큰으로 확인한 사람의 주문만
     include: withItems,
     order: [['id', 'ASC'], [OrderItem, 'id', 'ASC']],
   });
@@ -74,7 +74,7 @@ router.post('/', requireAuth, async (req, res) => {
 });
 
 // ③ 주문 취소 — DELETE /orders/3 (로그인 필요 — 내 주문만)
-router.delete('/:id', requireAuth, async (req, res) => {
+router.delete<{ id: string }>('/:id', requireAuth, async (req, res) => {
   const order = await Order.findByPk(req.params.id);
   if (!order) {
     return res.status(404).json({
@@ -82,7 +82,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
     });
   }
   if (order.user_id !== req.user!.id) {
-    return res.status(TODO 6).json({
+    return res.status(403).json({
       error: { message: '내 주문만 취소할 수 있습니다' },
     });
   }

@@ -32,7 +32,7 @@ router.post('/signup', async (req, res) => {
     });
   }
   try {
-    const hash = await bcrypt.TODO 1(password, 10); // 10 — 작업 계수
+    const hash = await bcrypt.hash(password, 10); // 10 — 작업 계수
     const maxId: number | null = await User.max('id');
     const user = await User.create({
       id: (maxId ?? 0) + 1,
@@ -67,7 +67,7 @@ router.post('/login', async (req, res) => {
   // 저장된 해시와 비교 — 없는 사람이면 false
   let ok = false;
   if (user) {
-    ok = await bcrypt.TODO 2(password, user.password_hash);
+    ok = await bcrypt.compare(password, user.password_hash);
   }
   if (!user || !ok) {
     // email과 비밀번호 가운데 어느 쪽이 틀렸는지 알려 주지 않음
@@ -77,7 +77,7 @@ router.post('/login', async (req, res) => {
   }
   // 토큰에 담을 것은 사람 번호만 — JWT_SECRET으로 서명, 1시간 뒤 만료
   const payload: AuthUser = { id: user.id };
-  const token = jwt.TODO 3(payload, JWT_SECRET, { expiresIn: '1h' });
+  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '1h' });
   res.json({ data: { token: token } });
 });
 
