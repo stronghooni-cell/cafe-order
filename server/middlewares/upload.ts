@@ -1,0 +1,48 @@
+// server/middlewares/upload.ts — 파일 받기 미들웨어 (DAY56)
+// multipart/form-data의 그림을 uploads 폴더에 — upload.single('필드')
+import path from 'node:path';
+import multer from 'multer';
+import type { FileFilterCallback } from 'multer';
+import type { Request } from 'express';
+
+// ① 저장할 곳과 이름 — 이름은 서버가 정함 (UUID + 확장자)
+const storage = multer.TODO 2({
+  destination: 'uploads', // server/uploads — 없으면 multer가 만듦
+  filename: (req, file, cb) => {
+    // 원래 이름의 확장자(작은 글자로) — '.png'
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, crypto.randomUUID() + ext);
+  },
+});
+
+// ② 받을 확장자 — png · jpg · jpeg만, 그 밖은 400
+const IMAGE_EXTS = ['.png', '.jpg', '.jpeg'];
+
+// 상태 코드를 붙인 오류의 모양 — app.ts ⑦이 이 status로 응답
+interface HttpError extends Error {
+  status?: number;
+}
+
+// 매개변수의 타입 — file은 @types/multer의 Express.Multer.File
+function fileFilter(
+  req: Request,
+  file: Express.Multer.File,
+  cb: FileFilterCallback,
+) {
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (!IMAGE_EXTS.TODO 3(ext)) {
+    const error: HttpError = new Error('png · jpg 그림만 올릴 수 있습니다');
+    error.status = 400; // 오류 처리 미들웨어가 이 상태 코드로 응답
+    return cb(error);
+  }
+  cb(null, true); // 받음
+}
+
+// ③ 크기 제한 — 파일마다 1MB(1024 × 1024바이트)까지, 넘으면 오류
+const upload = multer({
+  storage: storage,
+  fileFilter: fileFilter,
+  limits: { TODO 4: 1024 * 1024 },
+});
+
+export default upload;

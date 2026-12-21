@@ -1,5 +1,5 @@
-// server/models.ts — 표를 모델로 : User를 더함 (DAY55)
-// db/cafe.sql(DAY43)의 표 셋과 auth.sql(DAY55)의 users
+// server/models.ts — 표를 모델로 : 메뉴 사진 주소를 더함 (DAY56)
+// db/cafe.sql(DAY43) · auth.sql(DAY55) · image.sql(DAY56)의 표와 열
 import { DataTypes } from 'sequelize';
 import type {
   Model, InferAttributes, InferCreationAttributes, NonAttribute,
@@ -16,6 +16,7 @@ export interface MenuModel extends Model<
   price: number;
   category: string;              // 커피 · 음료 · 디저트
   description: string | null;    // 비워도 되는 열
+  image_url: string | null;      // 메뉴 사진 주소 — 사진을 올리기 전에는 NULL (DAY56)
 }
 
 // 주문 하나 — orders 표의 한 행과 같은 모양
@@ -59,6 +60,7 @@ export const Menu = sequelize.define<MenuModel>('Menu', {
   price: { type: DataTypes.INTEGER, allowNull: false },
   category: { type: DataTypes.STRING(10), allowNull: false },
   description: DataTypes.STRING(100),
+  image_url: DataTypes.STRING(200), // 메뉴 사진 주소 (DAY56)
 }, { tableName: 'menus', timestamps: false });
 
 // 주문 — orders 표(번호는 cafe.sql처럼 직접 정하는 id)
