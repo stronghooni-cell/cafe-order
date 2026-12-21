@@ -83,7 +83,7 @@ router.post(
   '/:id/image',
   requireAuth, // 토큰 확인 — 없거나 틀리면 401
   findMenu, // 메뉴 확인 — 없으면 404 (파일을 받기 전에)
-  upload.TODO 5('image'), // image 필드의 파일 하나 — req.file
+  upload.single('image'), // image 필드의 파일 하나 — req.file
   async (req, res) => {
     if (!req.file) {
       return res.status(400).json({
@@ -91,7 +91,7 @@ router.post(
       });
     }
     const menu = req.menu!; // findMenu가 담은 메뉴 — 여기까지 왔으면 있음
-    menu.image_url = `/uploads/${req.file.TODO 6}`; // 사진 주소
+    menu.image_url = `/uploads/${req.file.filename}`; // 사진 주소
     await menu.save(); // 바뀐 칸만 UPDATE
     res.json({ data: menu });
   },

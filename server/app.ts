@@ -34,7 +34,7 @@ app.get('/', (req, res) => {
 app.use('/menus', menusRouter);
 app.use('/orders', ordersRouter);
 app.use('/auth', authRouter);
-app.use('/uploads', express.TODO 1('uploads'));
+app.use('/uploads', express.static('uploads'));
 
 // ⑥ 위에서 아무도 응답하지 않은 요청 — 없는 주소
 app.use((req, res) => {
