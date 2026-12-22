@@ -1,4 +1,4 @@
-// server/routes/auth.ts — 인증 라우터 : /auth 주소 (DAY55)
+// server/routes/auth.ts — 인증 라우터 : /auth 주소 (DAY57)
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -7,6 +7,8 @@ import { User } from '../models.ts';
 import { env } from '../env.ts';
 import requireAuth from '../middlewares/auth.ts';
 import type { AuthUser } from '../middlewares/auth.ts';
+import loginLimiter from '../middlewares/limiter.ts';
+import { httpError } from '../errors.ts';
 
 const router = express.Router();
 const JWT_SECRET = env('JWT_SECRET'); // .env.local에 없으면 서버가 켜지지 않음
@@ -22,14 +24,10 @@ interface AuthBody {
 router.post('/signup', async (req, res) => {
   const { email, password, name }: AuthBody = req.body ?? {};
   if (!email || !password || !name) {
-    return res.status(400).json({
-      error: { message: 'email · password · name이 필요합니다' },
-    });
+    throw httpError(400, 'email · password · name이 필요합니다');
   }
   if (password.length < 8) {
-    return res.status(400).json({
-      error: { message: '비밀번호는 8자 이상이어야 합니다' },
-    });
+    throw httpError(400, '비밀번호는 8자 이상이어야 합니다');
   }
   try {
     const hash = await bcrypt.hash(password, 10); // 10 — 작업 계수
@@ -47,21 +45,17 @@ router.post('/signup', async (req, res) => {
   } catch (error) {
     // 겹치는 email — MySQL의 UNIQUE가 거절함
     if (error instanceof UniqueConstraintError) {
-      return res.status(409).json({
-        error: { message: '이미 있는 email입니다' },
-      });
+      throw httpError(409, '이미 있는 email입니다');
     }
     throw error;
   }
 });
 
-// ② 로그인 — POST /auth/login (비밀번호가 맞으면 JWT를 발급)
-router.post('/login', async (req, res) => {
+// ② 로그인 — POST /auth/login (loginLimiter — 실패가 많으면 429)
+router.post('/login', loginLimiter, async (req, res) => {
   const { email, password }: AuthBody = req.body ?? {};
   if (!email || !password) {
-    return res.status(400).json({
-      error: { message: 'email과 password가 필요합니다' },
-    });
+    throw httpError(400, 'email과 password가 필요합니다');
   }
   const user = await User.findOne({ where: { email: email } });
   // 저장된 해시와 비교 — 없는 사람이면 false
@@ -71,9 +65,7 @@ router.post('/login', async (req, res) => {
   }
   if (!user || !ok) {
     // email과 비밀번호 가운데 어느 쪽이 틀렸는지 알려 주지 않음
-    return res.status(401).json({
-      error: { message: '이메일 또는 비밀번호가 맞지 않습니다' },
-    });
+    throw httpError(401, '이메일 또는 비밀번호가 맞지 않습니다');
   }
   // 토큰에 담을 것은 사람 번호만 — JWT_SECRET으로 서명, 1시간 뒤 만료
   const payload: AuthUser = { id: user.id };
@@ -86,11 +78,7 @@ router.get('/me', requireAuth, async (req, res) => {
   const user = await User.findByPk(req.user!.id, { // !: requireAuth를 지나 user가 있음
     attributes: ['id', 'email', 'name'], // password_hash는 빼고
   });
-  if (!user) {
-    return res.status(404).json({
-      error: { message: '사용자를 찾을 수 없습니다' },
-    });
-  }
+  if (!user) throw httpError(404, '사용자를 찾을 수 없습니다');
   res.json({ data: user });
 });
 

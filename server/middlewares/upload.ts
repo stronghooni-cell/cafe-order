@@ -1,9 +1,10 @@
-// server/middlewares/upload.ts — 파일 받기 미들웨어 (DAY56)
+// server/middlewares/upload.ts — 파일 받기 미들웨어 (DAY56 · DAY57)
 // multipart/form-data의 그림을 uploads 폴더에 — upload.single('필드')
 import path from 'node:path';
 import multer from 'multer';
 import type { FileFilterCallback } from 'multer';
 import type { Request } from 'express';
+import { httpError } from '../errors.ts';
 
 // ① 저장할 곳과 이름 — 이름은 서버가 정함 (UUID + 확장자)
 const storage = multer.diskStorage({
@@ -18,11 +19,6 @@ const storage = multer.diskStorage({
 // ② 받을 확장자 — png · jpg · jpeg만, 그 밖은 400
 const IMAGE_EXTS = ['.png', '.jpg', '.jpeg'];
 
-// 상태 코드를 붙인 오류의 모양 — app.ts ⑦이 이 status로 응답
-interface HttpError extends Error {
-  status?: number;
-}
-
 // 매개변수의 타입 — file은 @types/multer의 Express.Multer.File
 function fileFilter(
   req: Request,
@@ -31,9 +27,8 @@ function fileFilter(
 ) {
   const ext = path.extname(file.originalname).toLowerCase();
   if (!IMAGE_EXTS.includes(ext)) {
-    const error: HttpError = new Error('png · jpg 그림만 올릴 수 있습니다');
-    error.status = 400; // 오류 처리 미들웨어가 이 상태 코드로 응답
-    return cb(error);
+    // 오류는 cb로 넘김 — multer가 next(err)로 ⑦에 보냄
+    return cb(httpError(400, 'png · jpg 그림만 올릴 수 있습니다'));
   }
   cb(null, true); // 받음
 }

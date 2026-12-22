@@ -1,8 +1,9 @@
-// server/routes/orders.ts — 주문 라우터 : /orders 주소 (DAY55)
+// server/routes/orders.ts — 주문 라우터 : /orders 주소 (DAY57)
 import express from 'express';
 import { Menu, Order, OrderItem } from '../models.ts';
 import requireAuth from '../middlewares/auth.ts';
 import type { MenuModel } from '../models.ts';
+import { httpError } from '../errors.ts';
 
 const router = express.Router();
 
@@ -15,7 +16,8 @@ interface OrderBody {
 const withItems = {
   model: OrderItem,
   attributes: ['id', 'menu_id'],
-  include: [{ model: Menu, attributes: ['name', 'price'] }], // 안쪽 include는 배열로
+  // 안쪽 include는 배열로
+  include: [{ model: Menu, attributes: ['name', 'price'] }],
 };
 
 // ① 내 주문 목록 — GET /orders (로그인 필요 — 내 주문만)
@@ -32,9 +34,7 @@ router.get('/', requireAuth, async (req, res) => {
 router.post('/', requireAuth, async (req, res) => {
   const { items }: OrderBody = req.body ?? {};
   if (!items || items.length === 0) {
-    return res.status(400).json({
-      error: { message: '담은 메뉴가 없습니다' },
-    });
+    throw httpError(400, '담은 메뉴가 없습니다');
   }
   const menus = await Menu.findAll();
   // 담은 번호마다 메뉴를 찾음 — 하나라도 없으면 400
@@ -42,9 +42,7 @@ router.post('/', requireAuth, async (req, res) => {
   for (const id of items) {
     const menu = menus.find((m) => m.id === id);
     if (menu === undefined) {
-      return res.status(400).json({
-        error: { message: '없는 메뉴가 있습니다' },
-      });
+      throw httpError(400, '없는 메뉴가 있습니다');
     }
     picked.push(menu);
   }
@@ -76,15 +74,9 @@ router.post('/', requireAuth, async (req, res) => {
 // ③ 주문 취소 — DELETE /orders/3 (로그인 필요 — 내 주문만)
 router.delete('/:id', requireAuth, async (req, res) => {
   const order = await Order.findByPk(Number(req.params.id));
-  if (!order) {
-    return res.status(404).json({
-      error: { message: '주문을 찾을 수 없습니다' },
-    });
-  }
+  if (!order) TODO 5 httpError(404, '주문을 찾을 수 없습니다');
   if (order.user_id !== req.user!.id) {
-    return res.status(403).json({
-      error: { message: '내 주문만 취소할 수 있습니다' },
-    });
+    throw httpError(TODO 6, '내 주문만 취소할 수 있습니다');
   }
   // 담긴 메뉴부터 지움 — order_items가 orders를 가리킴(외래키)
   await OrderItem.destroy({ where: { order_id: order.id } });

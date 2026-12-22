@@ -1,10 +1,11 @@
-// server/routes/menus.ts — 메뉴 라우터 : /menus 주소 (DAY56)
+// server/routes/menus.ts — 메뉴 라우터 : /menus 주소 (DAY57)
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { Menu } from '../models.ts';
 import type { MenuModel } from '../models.ts';
 import requireAuth from '../middlewares/auth.ts';
 import upload from '../middlewares/upload.ts';
+import { httpError } from '../errors.ts';
 
 const router = express.Router();
 
@@ -26,27 +27,17 @@ router.get('/', async (req, res) => {
 // ② 메뉴 하나 — GET /menus/2
 router.get('/:id', async (req, res) => {
   const menu = await Menu.findByPk(Number(req.params.id));
-  if (!menu) {
-    return res.status(404).json({
-      error: { message: '메뉴를 찾을 수 없습니다' },
-    });
-  }
+  if (!menu) throw httpError(404, '메뉴를 찾을 수 없습니다');
   res.json({ data: menu });
 });
 
 // ③ 메뉴 값 고치기 — PATCH /menus/1 (로그인 필요)
 router.patch('/:id', requireAuth, async (req, res) => {
   const menu = await Menu.findByPk(Number(req.params.id));
-  if (!menu) {
-    return res.status(404).json({
-      error: { message: '메뉴를 찾을 수 없습니다' },
-    });
-  }
+  if (!menu) throw httpError(404, '메뉴를 찾을 수 없습니다');
   const { price }: MenuBody = req.body ?? {};
   if (typeof price !== 'number' || price <= 0) {
-    return res.status(400).json({
-      error: { message: 'price는 0보다 큰 숫자여야 합니다' },
-    });
+    throw httpError(400, 'price는 0보다 큰 숫자여야 합니다');
   }
   menu.price = price;
   await menu.save(); // 바뀐 칸만 UPDATE
@@ -69,11 +60,7 @@ async function findMenu(
   next: NextFunction,
 ) {
   const menu = await Menu.findByPk(Number(req.params.id));
-  if (!menu) {
-    return res.status(404).json({
-      error: { message: '메뉴를 찾을 수 없습니다' },
-    });
-  }
+  if (!menu) throw httpError(404, '메뉴를 찾을 수 없습니다');
   req.menu = menu; // 뒤의 라우트 함수가 쓸 메뉴
   next();
 }
@@ -86,9 +73,7 @@ router.post(
   upload.single('image'), // image 필드의 파일 하나 — req.file
   async (req, res) => {
     if (!req.file) {
-      return res.status(400).json({
-        error: { message: 'image 필드에 그림 파일이 필요합니다' },
-      });
+      throw httpError(400, 'image 필드에 그림 파일이 필요합니다');
     }
     const menu = req.menu!; // findMenu가 담은 메뉴 — 여기까지 왔으면 있음
     menu.image_url = `/uploads/${req.file.filename}`; // 사진 주소

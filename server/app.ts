@@ -1,10 +1,11 @@
-// server/app.ts — 오즈 카페 API : 사진 올리기 · MySQL 연결 (DAY56)
+// server/app.ts — 오즈 카페 API : 오류 처리 · MySQL 연결 (DAY57)
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
-import multer from 'multer';
+import morgan from 'morgan';
 import { sequelize } from './db.ts';
-import logger from './middlewares/logger.ts';
+import { httpError, toHttpError } from './errors.ts';
+import type { HttpError } from './errors.ts';
 import menusRouter from './routes/menus.ts';
 import ordersRouter from './routes/orders.ts';
 import authRouter from './routes/auth.ts';
@@ -15,8 +16,8 @@ const PORT = Number(process.env.PORT || 8081);
 // 응답 헤더에서 X-Powered-By: Express를 빼기
 app.disable('x-powered-by');
 
-// ① 요청 로그 — 모든 요청이 맨 먼저 지나감
-app.use(logger);
+// ① 요청 로그 — morgan의 dev 형식 : 메서드 · 주소 · 상태 코드 (DAY57)
+app.use(TODO 1('dev'));
 
 // ② CORS — 카페 앱 개발 서버(npm run dev)의 JavaScript만 응답을 읽게
 app.use(cors({ origin: 'http://localhost:5173' }));
@@ -36,26 +37,24 @@ app.use('/orders', ordersRouter);
 app.use('/auth', authRouter);
 app.use('/uploads', express.static('uploads'));
 
-// ⑥ 위에서 아무도 응답하지 않은 요청 — 없는 주소
+// ⑥ 위에서 아무도 응답하지 않은 요청 — 없는 주소 (오류를 던져 ⑦로)
 app.use((req, res) => {
-  res.status(404).json({ error: { message: '없는 주소입니다' } });
+  throw httpError(404, '없는 주소입니다');
 });
 
-// 오류의 모양 — express.json · fileFilter의 오류는 status(400 · 413)를 가짐
-interface HttpError extends Error {
-  status?: number;
-}
-
-// ⑦ 오류 처리 — 매개변수 넷, 스택은 서버 터미널에만
+// ⑦ 오류 처리 — 실패 응답을 모두 여기서 보냄 (DAY57)
 app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
-  console.error(err.stack);
-  let status = err.status || 500;
-  // multer의 오류 — 파일이 크면 413, 그 밖은 400 (DAY56)
-  if (err instanceof multer.MulterError) {
-    status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
-  }
+  // 응답을 이미 보내기 시작했으면 Express에 맡김
+  if (res.headersSent) return next(err);
+  // 패키지가 만든 오류는 상태 코드 · 한국어 메시지로
+  const error = TODO 2(err);
+  const status = error.status || 500;
+  // 서버 쪽 오류만 스택을 터미널에
+  if (status >= 500) console.error(err.stack);
+  // 오류에 담긴 헤더 — 401의 WWW-Authenticate
+  if (error.headers) res.set(error.headers);
   const message =
-    status < 500 ? err.message : '서버에서 오류가 났습니다';
+    status < 500 ? error.message : '서버에서 오류가 났습니다';
   res.status(status).json({ error: { message } });
 });
 
