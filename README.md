@@ -41,4 +41,4 @@ npm run dev
 - [x] DAY54 메뉴와 주문을 Mongoose 모델로 — db/odm(TypeScript : 문서의 모양 interface · Schema · model · validate · connect · create · updateOne · deleteOne)
 - [x] DAY55 회원가입 · 로그인과 내 주문 — server(TypeScript) : bcryptjs · JWT · requireAuth(req.user의 타입), 남의 주문은 403
 - [x] DAY56 메뉴 사진 올리기 — server(TypeScript) : multer · express.static(/uploads) · 413 · 400, req.menu · req.file의 타입
-- [ ] DAY57 오류 응답 정리와 로그인 시도 제한 — server(TypeScript) : httpError · express-rate-limit · morgan, 오류의 모양 HttpError
+- [x] DAY57 오류 응답 정리와 로그인 시도 제한 — server(TypeScript) : httpError · express-rate-limit · morgan, 오류의 모양 HttpError

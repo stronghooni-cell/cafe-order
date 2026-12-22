@@ -5,8 +5,8 @@ import { httpError } from '../errors.ts';
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15분(밀리초) 동안 센 횟수를 기억
-  TODO 3: 5, // 그동안 5번까지 — 여섯째부터 handler
-  TODO 4: true, // 성공은 세지 않음 — 실패만 셈
+  limit: 5, // 그동안 5번까지 — 여섯째부터 handler
+  skipSuccessfulRequests: true, // 성공은 세지 않음 — 실패만 셈
   standardHeaders: 'draft-8', // RateLimit 헤더로 남은 횟수를 알림
   legacyHeaders: false, // 옛 X-RateLimit-* 헤더는 보내지 않음
   handler: (req, res, next) => {

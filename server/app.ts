@@ -17,7 +17,7 @@ const PORT = Number(process.env.PORT || 8081);
 app.disable('x-powered-by');
 
 // ① 요청 로그 — morgan의 dev 형식 : 메서드 · 주소 · 상태 코드 (DAY57)
-app.use(TODO 1('dev'));
+app.use(morgan('dev'));
 
 // ② CORS — 카페 앱 개발 서버(npm run dev)의 JavaScript만 응답을 읽게
 app.use(cors({ origin: 'http://localhost:5173' }));
@@ -47,7 +47,7 @@ app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
   // 응답을 이미 보내기 시작했으면 Express에 맡김
   if (res.headersSent) return next(err);
   // 패키지가 만든 오류는 상태 코드 · 한국어 메시지로
-  const error = TODO 2(err);
+  const error = toHttpError(err);
   const status = error.status || 500;
   // 서버 쪽 오류만 스택을 터미널에
   if (status >= 500) console.error(err.stack);
