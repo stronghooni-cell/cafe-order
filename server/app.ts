@@ -42,7 +42,7 @@ app.use('/menus', menusRouter);
 app.use('/orders', ordersRouter);
 app.use('/auth', authRouter);
 app.use('/uploads', express.static('uploads'));
-app.use('TODO 1', swaggerUi.serve, swaggerUi.TODO 2(openapi));
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));
 
 // ⑥ 위에서 아무도 응답하지 않은 요청 — 없는 주소 (오류를 던져 ⑦로)
 app.use((req, res) => {
