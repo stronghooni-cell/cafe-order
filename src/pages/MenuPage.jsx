@@ -13,9 +13,10 @@ const inputClass =
   "mb-6 w-full max-w-xs rounded-lg border border-stone-300 bg-white px-3 py-2 " +
   "focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-200";
 
-// 메뉴(/) — 메뉴 데이터는 public/menus.json에서 받아 옵니다
+// 메뉴(/) — 메뉴 데이터는 API 서버에서 받아 옵니다(MySQL의 menus 표)
 function MenuPage() {
-  const { data: menus, error, loading } = useFetch("/menus.json");
+  // 메뉴 목록의 주소 — 문서(/docs)의 menus 묶음
+  const { data: menus, error, loading } = useFetch("TODO 7");
   const [category, setCategory] = useState("전체");
   const [keyword, setKeyword] = useState("");
   const addToCart = useCartStore((state) => state.addToCart);

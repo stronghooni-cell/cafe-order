@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { db } from "../firebase.js";
+import { request } from "../api.ts";
 import { selectCartTotal, useCartStore } from "../stores/cartStore.ts";
 import Button from "../components/Button.jsx";
 
-// 장바구니(/cart) — 「주문하기」를 누르면 Firestore의 users/{내 uid}/orders에 주문 문서를 더합니다
+// 장바구니(/cart) — 「주문하기」를 누르면 담은 메뉴의 번호를 서버에 보냅니다
 function CartPage({ user }) {
   const cart = useCartStore((state) => state.cart);
   const total = useCartStore(selectCartTotal);
@@ -14,16 +13,13 @@ function CartPage({ user }) {
   const [message, setMessage] = useState("");
 
   function handleOrder() {
-    addDoc(collection(db, "users", user.uid, "orders"), {
-      items: cart.map((menu) => menu.name),
-      total,
-      createdAt: serverTimestamp(),
-    })
-      .then(() => {
+    // 주문하기의 메서드 — 문서(/docs)의 orders 묶음. 합계는 서버가 메뉴 값으로 셈
+    request("/orders", { method: "TODO 9", body: { items: cart.map((menu) => menu.id) } })
+      .then((order) => {
         clearCart(); // 주문했으면 장바구니를 비움
-        setMessage("주문했어요. 내 주문에서 볼 수 있어요.");
+        setMessage(`${order.id}번 주문을 받았어요. 내 주문에서 볼 수 있어요.`);
       })
-      .catch((error) => setMessage(error.code));
+      .catch((error) => setMessage(error.message));
   }
 
   if (cart.length === 0) {

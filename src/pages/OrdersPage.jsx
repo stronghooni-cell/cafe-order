@@ -1,28 +1,28 @@
 import { useEffect, useState } from "react";
-import { collection, deleteDoc, doc, onSnapshot, orderBy, query } from "firebase/firestore";
-import { db } from "../firebase.js";
+import { request } from "../api.ts";
 import Button from "../components/Button.jsx";
 
-// 내 주문(/orders) — 내 주문 문서를 듣고(onSnapshot), 「주문 취소」로 지웁니다
-function OrdersPage({ user }) {
-  const [orders, setOrders] = useState([]);
+// 내 주문(/orders) — 서버가 토큰을 보고 내 주문만 보내 줍니다. 「주문 취소」로 지웁니다
+function OrdersPage() {
+  const [orders, setOrders] = useState(null); // 아직 받지 않았으면 null
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    const q = query(collection(db, "users", user.uid, "orders"), orderBy("createdAt", "desc"));
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        setOrders(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
-      },
-      (error) => setMessage(error.code),
-    );
-    return unsubscribe; // 화면에서 사라지면 듣기를 멈춤
-  }, [user.uid]);
+    request("/orders")
+      .then((data) => setOrders(data))
+      .catch((error) => setMessage(error.message));
+  }, []);
 
   function cancelOrder(order) {
-    const ref = doc(db, "users", user.uid, "orders", order.id);
-    deleteDoc(ref).catch((error) => setMessage(error.code));
+    setMessage(""); // 앞에서 실패한 글을 지움
+    // 주문 취소의 메서드 — 문서(/docs)의 orders 묶음
+    request(`/orders/${order.id}`, { method: "TODO 10" })
+      .then(() => setOrders((prev) => prev.filter((item) => item.id !== order.id)))
+      .catch((error) => setMessage(error.message));
+  }
+
+  if (!orders) {
+    return <p className="text-stone-500">{message || "주문을 불러오는 중…"}</p>;
   }
 
   return (
@@ -36,7 +36,8 @@ function OrdersPage({ user }) {
           {orders.map((order) => (
             <li key={order.id} className="flex items-center justify-between gap-3 px-5 py-3">
               <span>
-                {order.items.join(", ")} — {order.total}원
+                {order.id}번 — {order.OrderItems.map((item) => item.Menu.name).join(", ")} —{" "}
+                {order.total}원
               </span>
               <Button variant="outline" onClick={() => cancelOrder(order)}>
                 주문 취소

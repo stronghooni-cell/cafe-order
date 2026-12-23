@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { Link } from "react-router";
 import Button from "./Button.jsx";
+import { API_URL } from "../api.ts";
 import type { MenuItem } from "../types.ts";
 
 // props의 모양 — menu는 메뉴 객체, onAdd는 메뉴를 받아 아무것도 돌려주지 않는 함수
@@ -13,9 +14,17 @@ type MenuCardProps = {
 function MenuCard({ menu, onAdd }: MenuCardProps) {
   return (
     <article className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200 hover:shadow-md">
+      {/* 서버에 올린 사진(DAY56) — 있는 메뉴만 */}
+      {menu.image_url && (
+        <img
+          src={API_URL + menu.image_url}
+          alt={menu.name}
+          className="mb-3 h-40 w-full rounded-xl object-cover"
+        />
+      )}
       <h3 className="text-lg font-bold">{menu.name}</h3>
       <p className="mt-1 font-bold text-amber-800">{menu.price}원</p>
-      <p className="mt-2 text-sm text-stone-500">{menu.desc || "오늘의 메뉴"}</p>
+      <p className="mt-2 text-sm text-stone-500">{menu.description || "오늘의 메뉴"}</p>
       <div className="mt-4 flex items-center gap-3">
         <Button onClick={() => onAdd(menu)}>담기</Button>
         <Link to={`/menu/${menu.id}`} className="text-sm text-stone-600 hover:underline">

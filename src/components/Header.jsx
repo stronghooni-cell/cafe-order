@@ -1,6 +1,4 @@
 import { NavLink } from "react-router";
-import { signOut } from "firebase/auth";
-import { auth } from "../firebase.js";
 import { selectCartCount, useCartStore } from "../stores/cartStore.ts";
 import Button from "./Button.jsx";
 
@@ -10,7 +8,7 @@ const navClass =
   "[&.active]:bg-amber-100 [&.active]:text-amber-900";
 
 // 머리말 — 로그인했으면 로그아웃 단추, 아니면 로그인 링크
-function Header({ user }) {
+function Header({ user, onLogout }) {
   const count = useCartStore(selectCartCount); // store에서 바로 꺼냄
   return (
     <header className="border-b border-stone-200 bg-white">
@@ -27,7 +25,7 @@ function Header({ user }) {
             내 주문
           </NavLink>
           {user ? (
-            <Button variant="outline" onClick={() => signOut(auth)}>
+            <Button variant="outline" onClick={onLogout}>
               로그아웃
             </Button>
           ) : (
