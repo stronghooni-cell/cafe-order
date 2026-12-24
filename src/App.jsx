@@ -41,7 +41,7 @@ function App() {
     <Routes>
       <Route element={<Layout user={user} onLogout={handleLogout} />}>
         <Route index element={<MenuPage />} />
-        <Route path="menu/:id" element={<MenuDetailPage />} />
+        <Route path="menu/:id" element={<MenuDetailPage user={user} />} />
         <Route path="cart" element={<CartPage user={user} />} />
         <Route
           path="login"

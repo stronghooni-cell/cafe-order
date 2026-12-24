@@ -22,7 +22,7 @@ export async function request(path: string, options: RequestOptions = {}) {
   const headers: Record<string, string> = {};
   const token = getToken();
   // 로그인했으면 토큰을 함께 보냄 — 문서(/docs)에서 Authorize한 뒤 Curl 칸에 보이는 헤더
-  if (token) headers["TODO 8"] = `Bearer ${token}`;
+  if (token) headers["Authorization"] = `Bearer ${token}`;
   if (body) headers["Content-Type"] = "application/json";
 
   const response = await fetch(API_URL + path, {

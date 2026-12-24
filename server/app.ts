@@ -1,4 +1,4 @@
-// server/app.ts — 오즈 카페 API : API 문서 · MySQL 연결 (DAY58)
+// server/app.ts — 오즈 카페 API : MySQL · Redis 연결 (DAY59)
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { readFile } from 'node:fs/promises';
@@ -6,6 +6,7 @@ import cors from 'cors';
 import morgan from 'morgan';
 import swaggerUi from 'swagger-ui-express';
 import { sequelize } from './db.ts';
+import { redis } from './redis.ts';
 import { httpError, toHttpError } from './errors.ts';
 import type { HttpError } from './errors.ts';
 import menusRouter from './routes/menus.ts';
@@ -68,6 +69,10 @@ app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
 // ⑧ 데이터베이스 연결을 확인한 뒤 요청 받기 — 실패하면 여기서 멈춤
 await sequelize.authenticate();
 console.log('데이터베이스에 연결했습니다');
+
+// ⑨ Redis에 연결한 뒤 요청 받기 — 연결될 때까지 다시 시도 (DAY59)
+await redis.TODO 1();
+console.log('Redis에 연결했습니다');
 
 app.listen(PORT, (error) => {
   if (error) throw error; // 포트를 이미 쓰는 중이면 여기서 멈춤

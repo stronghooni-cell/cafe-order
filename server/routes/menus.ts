@@ -1,4 +1,4 @@
-// server/routes/menus.ts — 메뉴 라우터 : /menus 주소 (DAY57)
+// server/routes/menus.ts — 메뉴 라우터 : /menus 주소 (DAY59)
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import { Menu } from '../models.ts';
@@ -6,8 +6,13 @@ import type { MenuModel } from '../models.ts';
 import requireAuth from '../middlewares/auth.ts';
 import upload from '../middlewares/upload.ts';
 import { httpError } from '../errors.ts';
+import { redis } from '../redis.ts';
 
 const router = express.Router();
+
+// 메뉴 하나를 Redis에 두는 시간(초) — TTL
+// 지나면 Redis가 저절로 지움
+const CACHE_SECONDS = 60;
 
 // 요청 본문의 모양 — 보내는 쪽이 칸을 빠뜨릴 수 있어 ?(없을 수 있음)
 interface MenuBody {
@@ -25,9 +30,21 @@ router.get('/', async (req, res) => {
 });
 
 // ② 메뉴 하나 — GET /menus/2
+//    Redis에 있으면 Redis에서, 없으면 MySQL에서 읽고 Redis에 둠
 router.get('/:id', async (req, res) => {
+  const key = `oz-cafe:menu:${req.params.id}`; // 메뉴마다 키 하나
+  const cached = await redis.TODO 3(key); // 없으면 null
+  if (cached) {
+    res.set('X-Cache', 'HIT'); // Redis에서 읽음 — MySQL에 묻지 않음
+    return res.json({ data: JSON.TODO 4(cached) });
+  }
   const menu = await Menu.findByPk(Number(req.params.id));
   if (!menu) throw httpError(404, '메뉴를 찾을 수 없습니다');
+  // JSON 글자로 바꿔 Redis에 — CACHE_SECONDS 뒤 저절로 지워짐
+  await redis.set(key, JSON.TODO 5(menu), {
+    expiration: { type: 'TODO 6', value: CACHE_SECONDS },
+  });
+  res.set('X-Cache', 'MISS'); // MySQL에서 읽고 Redis에 둠
   res.json({ data: menu });
 });
 

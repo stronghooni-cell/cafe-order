@@ -14,7 +14,7 @@ function CartPage({ user }) {
 
   function handleOrder() {
     // 주문하기의 메서드 — 문서(/docs)의 orders 묶음. 합계는 서버가 메뉴 값으로 셈
-    request("/orders", { method: "TODO 9", body: { items: cart.map((menu) => menu.id) } })
+    request("/orders", { method: "POST", body: { items: cart.map((menu) => menu.id) } })
       .then((order) => {
         clearCart(); // 주문했으면 장바구니를 비움
         setMessage(`${order.id}번 주문을 받았어요. 내 주문에서 볼 수 있어요.`);

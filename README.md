@@ -24,35 +24,43 @@ npm run dev
 ```
 
 - `server/.env.local`이 없으면 `server/.env.example`을 복사해 값을 적습니다.
+- `server/.env.local`에 DAY59 수업에서 쓴 `REDIS_URL`도 있어야 합니다.
 - 데이터베이스에는 `db/cafe.sql`(DAY44) · `server/auth.sql`(DAY55) · `server/image.sql`(DAY56)을 실행해 둔 상태여야 합니다.
 
-## DAY58 — 화면을 API 서버에 연결하기
+## DAY59 — 화면에서 Redis 캐시 확인하기
 
-어제까지 화면은 메뉴를 `public/menus.json`에서 읽고, 로그인과 주문은 Firebase로 보냈습니다. 오늘부터 메뉴 · 로그인 · 주문을 모두 `server`의 API로 보냅니다. 요청을 보내는 코드는 `src/api.ts`에 모았습니다.
+메뉴 하나(「자세히」)를 MySQL에서 읽으면 Redis에 60초 동안 두고, 그동안은 Redis에서 읽습니다. 「자세히」 화면에는 로그인한 사람에게만 보이는 「값 고치기」를 더했습니다(`src/components/PriceForm.jsx`).
 
-1. 노션 과제의 TODO 1~6을 채우고 API 서버를 켭니다. http://localhost:8081/docs 에 문서가 보이면 됩니다.
-2. 화면도 켭니다. 문서에 적힌 주소와 메서드를 보며 TODO 7부터 10까지 차례로 채우고, 하나를 채워 저장할 때마다 화면에서 확인합니다.
+1. `server/.env.local`에 `REDIS_URL`을 더하고 노션 과제의 TODO 1~6을 채운 뒤 API 서버를 켭니다. 터미널 1에 「Redis에 연결했습니다」가 찍히면 됩니다.
+2. 화면도 켜서 로그인하고, 문서(http://localhost:8081/docs)의 PATCH /menus/{id}를 보며 TODO 7 · 8을 채웁니다.
 
-| 자리 | 파일 | 채울 것 | 채우면 보이는 화면 | 터미널 1 |
-|---|---|---|---|---|
-| TODO 7 | `src/pages/MenuPage.jsx` | 메뉴 목록의 주소 (문서의 menus 묶음) | 메뉴 일곱 | 200인 줄 |
-| TODO 8 | `src/api.ts` | 토큰을 담아 보내는 헤더의 이름 (문서에서 Authorize한 뒤 GET /orders를 Execute하면 Curl 칸에 보임) | 로그인하면 오른쪽 위에 내 이메일 | `GET /auth/me 200` |
-| TODO 9 | `src/pages/CartPage.jsx` | 주문하기의 메서드 (문서의 orders 묶음) | 담고 「주문하기」를 누르면 주문 번호 | 201인 줄 |
-| TODO 10 | `src/pages/OrdersPage.jsx` | 주문 취소의 메서드 (문서의 orders 묶음) | 「주문 취소」를 누르면 그 주문이 사라짐 | 204인 줄 |
+| 자리 | 파일 | 채울 것 |
+|---|---|---|
+| TODO 7 | `src/components/PriceForm.jsx` | 메뉴 값 고치기의 메서드 |
+| TODO 8 | `src/components/PriceForm.jsx` | 보낼 본문의 칸 이름 |
 
-3. 문서에서 메뉴 값을 바꿔 봅니다. PATCH /menus/{id}를 Try it out → id에 1, 본문은 `{ "price": 4200 }` 그대로 Execute → 화면을 새로고침하면 아메리카노가 4200원입니다. 확인한 뒤 같은 방법으로 4000원으로 되돌립니다.
+3. 화면에서 차례로 해 보며 터미널 1을 봅니다. MySQL에서 읽을 때는 `Executing (default): SELECT …` 줄이 찍힙니다.
 
-문서의 Authorize에 넣는 토큰은 POST /auth/login을 Try it out → Execute하면 응답에 있습니다(`token`의 글자, 따옴표 없이). TODO 8과 3번에서 씁니다.
+| 화면에서 하는 일 | 보이는 화면 | 터미널 1 |
+|---|---|---|
+| 아메리카노의 「자세히」 | 4000원 | SELECT 한 줄. MySQL에서 읽고 Redis에 둠 |
+| 「메뉴로」 → 60초 안에 다시 「자세히」 | 4000원 | 「자세히」를 누르면 `GET /menus/1`만 찍히고 SELECT가 없음. Redis에서 읽음 |
+| 이어서 새 값에 4200 → 「값 고치기」 | 「4200원으로 고쳤어요」인데 값은 4000원 그대로 | `PATCH /menus/1 200` 다음의 `GET /menus/1`에 SELECT가 없음 |
+| 「메뉴로」 | 목록의 값은 4200원 | 목록은 캐시하지 않아 SELECT |
+| 60초가 지난 뒤 다시 「자세히」 | 4200원 | SELECT |
 
-로그인은 DAY55에 가입한 라테(`server/login.json`)로 하거나, 로그인 화면에서 새로 가입합니다. Firebase에 가입했던 계정은 MySQL에 없습니다.
+MySQL의 값은 바뀌었지만 Redis에 둔 사본은 60초가 지날 때까지 옛 값입니다. DAY60에서 고칩니다. 확인한 뒤에는 「값 고치기」로 4000원으로 되돌립니다.
+
+어디서 읽었는지는 개발자 도구(F12)의 Network 탭에서도 볼 수 있습니다. 「자세히」를 누르고 목록의 `1`을 고르면 Response Headers에 `X-Cache: MISS`(MySQL) 또는 `X-Cache: HIT`(Redis)가 있습니다.
 
 ### 막힐 때
 
 | 보이는 글 | 볼 곳 |
 |---|---|
+| 고치자마자 4200원으로 보임 | Redis의 사본이 60초가 지나 지워진 뒤에 고쳤습니다. 「자세히」를 새로 연 뒤 바로 다른 값으로 고쳐 봅니다 |
+| price는 0보다 큰 숫자여야 합니다 | 서버가 본문에서 값을 찾지 못했습니다. TODO 8의 칸 이름 |
 | 불러오지 못했습니다 — Failed to fetch | API 서버가 꺼져 있습니다. 터미널 1에서 `npm run dev`. 켜져 있으면 주소창이 http://localhost:5173 인지 봅니다 |
 | Port 5173 is already in use | 다른 개발 서버가 5173을 쓰고 있습니다. 그 터미널에서 Ctrl + C로 끈 뒤 다시 켭니다 |
-| 로그인이 필요합니다 | 토큰이 서버에 가지 않았습니다. TODO 8의 헤더 이름 |
 | 토큰이 만료되었습니다 | 토큰은 1시간 동안만 씁니다. 로그아웃한 뒤 다시 로그인 |
 | 터미널 1에 같은 줄이 두 번 | 개발 모드의 StrictMode가 useEffect를 한 번 더 실행합니다(DAY39). 304는 내용이 그대로라는 응답입니다 |
 | 터미널 1에 `OPTIONS … 204` | 토큰이나 JSON을 보내기 전에 브라우저가 먼저 보내는 사전 요청입니다(DAY51) |
@@ -91,4 +99,5 @@ npm run dev
 - [x] DAY55 회원가입 · 로그인과 내 주문 — server(TypeScript) : bcryptjs · JWT · requireAuth(req.user의 타입), 남의 주문은 403
 - [x] DAY56 메뉴 사진 올리기 — server(TypeScript) : multer · express.static(/uploads) · 413 · 400, req.menu · req.file의 타입
 - [x] DAY57 오류 응답 정리와 로그인 시도 제한 — server(TypeScript) : httpError · express-rate-limit · morgan, 오류의 모양 HttpError
-- [ ] DAY58 OpenAPI 명세와 Swagger UI — server(TypeScript) : openapi.json · /docs, 화면(src) : 메뉴 · 로그인 · 주문을 API 서버로(api.ts)
+- [x] DAY58 OpenAPI 명세와 Swagger UI — server(TypeScript) : openapi.json · /docs, 화면(src) : 메뉴 · 로그인 · 주문을 API 서버로(api.ts)
+- [ ] DAY59 메뉴를 Redis에 캐시하기 — server(TypeScript) : node-redis 연결(REDIS_URL은 env()) · 메뉴 하나 Cache-Aside(60초) · X-Cache, 화면(src) : 메뉴 값 고치기

@@ -16,7 +16,7 @@ function OrdersPage() {
   function cancelOrder(order) {
     setMessage(""); // 앞에서 실패한 글을 지움
     // 주문 취소의 메서드 — 문서(/docs)의 orders 묶음
-    request(`/orders/${order.id}`, { method: "TODO 10" })
+    request(`/orders/${order.id}`, { method: "DELETE" })
       .then(() => setOrders((prev) => prev.filter((item) => item.id !== order.id)))
       .catch((error) => setMessage(error.message));
   }

@@ -39,9 +39,17 @@
       "parameters": [{ "$ref": "#/components/parameters/Id" }],
       "get": {
         "tags": ["menus"],
-        "summary": "메뉴 하나",
+        "summary": "메뉴 하나 — 처음 읽으면 Redis에 60초 동안 둠",
         "responses": {
-          "200": { "description": "{ data: 메뉴 }" },
+          "200": {
+            "description": "{ data: 메뉴 } — 고친 값은 60초가 지나야 보임",
+            "headers": {
+              "X-Cache": {
+                "description": "MISS — MySQL에서 읽고 Redis에 둠, HIT — Redis에서 읽음",
+                "schema": { "type": "string", "enum": ["MISS", "HIT"] }
+              }
+            }
+          },
           "404": { "$ref": "#/components/responses/Error" }
         }
       },

@@ -16,7 +16,7 @@ const inputClass =
 // 메뉴(/) — 메뉴 데이터는 API 서버에서 받아 옵니다(MySQL의 menus 표)
 function MenuPage() {
   // 메뉴 목록의 주소 — 문서(/docs)의 menus 묶음
-  const { data: menus, error, loading } = useFetch("TODO 7");
+  const { data: menus, error, loading } = useFetch("/menus");
   const [category, setCategory] = useState("전체");
   const [keyword, setKeyword] = useState("");
   const addToCart = useCartStore((state) => state.addToCart);
