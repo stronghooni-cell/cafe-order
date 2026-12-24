@@ -31,13 +31,13 @@ npm run dev
 
 메뉴 하나(「자세히」)를 MySQL에서 읽으면 Redis에 60초 동안 두고, 그동안은 Redis에서 읽습니다. 「자세히」 화면에는 로그인한 사람에게만 보이는 「값 고치기」를 더했습니다(`src/components/PriceForm.jsx`).
 
-1. `server/.env.local`에 `REDIS_URL`을 더하고 노션 과제의 TODO 1~6을 채운 뒤 API 서버를 켭니다. 터미널 1에 「Redis에 연결했습니다」가 찍히면 됩니다.
-2. 화면도 켜서 로그인하고, 문서(http://localhost:8081/docs)의 PATCH /menus/{id}를 보며 TODO 7 · 8을 채웁니다.
+1. `server/.env.local`에 `REDIS_URL`을 더하고 노션 과제의 connect~6을 채운 뒤 API 서버를 켭니다. 터미널 1에 「Redis에 연결했습니다」가 찍히면 됩니다.
+2. 화면도 켜서 로그인하고, 문서(http://localhost:8081/docs)의 PATCH /menus/{id}를 보며 PATCH · 8을 채웁니다.
 
 | 자리 | 파일 | 채울 것 |
 |---|---|---|
-| TODO 7 | `src/components/PriceForm.jsx` | 메뉴 값 고치기의 메서드 |
-| TODO 8 | `src/components/PriceForm.jsx` | 보낼 본문의 칸 이름 |
+| PATCH | `src/components/PriceForm.jsx` | 메뉴 값 고치기의 메서드 |
+| price | `src/components/PriceForm.jsx` | 보낼 본문의 칸 이름 |
 
 3. 화면에서 차례로 해 보며 터미널 1을 봅니다. MySQL에서 읽을 때는 `Executing (default): SELECT …` 줄이 찍힙니다.
 
@@ -58,7 +58,7 @@ MySQL의 값은 바뀌었지만 Redis에 둔 사본은 60초가 지날 때까지
 | 보이는 글 | 볼 곳 |
 |---|---|
 | 고치자마자 4200원으로 보임 | Redis의 사본이 60초가 지나 지워진 뒤에 고쳤습니다. 「자세히」를 새로 연 뒤 바로 다른 값으로 고쳐 봅니다 |
-| price는 0보다 큰 숫자여야 합니다 | 서버가 본문에서 값을 찾지 못했습니다. TODO 8의 칸 이름 |
+| price는 0보다 큰 숫자여야 합니다 | 서버가 본문에서 값을 찾지 못했습니다. price의 칸 이름 |
 | 불러오지 못했습니다 — Failed to fetch | API 서버가 꺼져 있습니다. 터미널 1에서 `npm run dev`. 켜져 있으면 주소창이 http://localhost:5173 인지 봅니다 |
 | Port 5173 is already in use | 다른 개발 서버가 5173을 쓰고 있습니다. 그 터미널에서 Ctrl + C로 끈 뒤 다시 켭니다 |
 | 토큰이 만료되었습니다 | 토큰은 1시간 동안만 씁니다. 로그아웃한 뒤 다시 로그인 |
@@ -100,4 +100,4 @@ MySQL의 값은 바뀌었지만 Redis에 둔 사본은 60초가 지날 때까지
 - [x] DAY56 메뉴 사진 올리기 — server(TypeScript) : multer · express.static(/uploads) · 413 · 400, req.menu · req.file의 타입
 - [x] DAY57 오류 응답 정리와 로그인 시도 제한 — server(TypeScript) : httpError · express-rate-limit · morgan, 오류의 모양 HttpError
 - [x] DAY58 OpenAPI 명세와 Swagger UI — server(TypeScript) : openapi.json · /docs, 화면(src) : 메뉴 · 로그인 · 주문을 API 서버로(api.ts)
-- [ ] DAY59 메뉴를 Redis에 캐시하기 — server(TypeScript) : node-redis 연결(REDIS_URL은 env()) · 메뉴 하나 Cache-Aside(60초) · X-Cache, 화면(src) : 메뉴 값 고치기
+- [x] DAY59 메뉴를 Redis에 캐시하기 — server(TypeScript) : node-redis 연결(REDIS_URL은 env()) · 메뉴 하나 Cache-Aside(60초) · X-Cache, 화면(src) : 메뉴 값 고치기

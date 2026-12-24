@@ -71,7 +71,7 @@ await sequelize.authenticate();
 console.log('데이터베이스에 연결했습니다');
 
 // ⑨ Redis에 연결한 뒤 요청 받기 — 연결될 때까지 다시 시도 (DAY59)
-await redis.TODO 1();
+await redis.connect();
 console.log('Redis에 연결했습니다');
 
 app.listen(PORT, (error) => {

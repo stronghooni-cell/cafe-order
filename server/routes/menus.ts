@@ -33,16 +33,16 @@ router.get('/', async (req, res) => {
 //    Redis에 있으면 Redis에서, 없으면 MySQL에서 읽고 Redis에 둠
 router.get('/:id', async (req, res) => {
   const key = `oz-cafe:menu:${req.params.id}`; // 메뉴마다 키 하나
-  const cached = await redis.TODO 3(key); // 없으면 null
+  const cached = await redis.get(key); // 없으면 null
   if (cached) {
     res.set('X-Cache', 'HIT'); // Redis에서 읽음 — MySQL에 묻지 않음
-    return res.json({ data: JSON.TODO 4(cached) });
+    return res.json({ data: JSON.parse(cached) });
   }
   const menu = await Menu.findByPk(Number(req.params.id));
   if (!menu) throw httpError(404, '메뉴를 찾을 수 없습니다');
   // JSON 글자로 바꿔 Redis에 — CACHE_SECONDS 뒤 저절로 지워짐
-  await redis.set(key, JSON.TODO 5(menu), {
-    expiration: { type: 'TODO 6', value: CACHE_SECONDS },
+  await redis.set(key, JSON.stringify(menu), {
+    expiration: { type: 'EX', value: CACHE_SECONDS },
   });
   res.set('X-Cache', 'MISS'); // MySQL에서 읽고 Redis에 둠
   res.json({ data: menu });
