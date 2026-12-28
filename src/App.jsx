@@ -31,10 +31,15 @@ function App() {
       .finally(() => setChecking(false));
   }, []);
 
-  // 로그아웃 — 브라우저에 둔 토큰을 지웁니다
+  // 로그아웃 — 서버의 세션(Redis)을 지우고, 브라우저에 둔 토큰도 지웁니다
   function handleLogout() {
-    removeToken();
-    setUser(null);
+    // 로그아웃의 주소 — 문서(/docs)의 auth 묶음
+    request("TODO 7", { method: "POST" })
+      .catch((error) => console.error(error.message)) // 이미 끝난 세션이어도 아래는 그대로
+      .finally(() => {
+        removeToken();
+        setUser(null);
+      });
   }
 
   return (

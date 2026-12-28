@@ -1,4 +1,4 @@
-// server/routes/auth.ts — 인증 라우터 : /auth 주소 (DAY57)
+// server/routes/auth.ts — 인증 라우터 : /auth 주소 (DAY60)
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -9,9 +9,12 @@ import requireAuth from '../middlewares/auth.ts';
 import type { AuthUser } from '../middlewares/auth.ts';
 import loginLimiter from '../middlewares/limiter.ts';
 import { httpError } from '../errors.ts';
+import { redis } from '../redis.ts';
 
 const router = express.Router();
 const JWT_SECRET = env('JWT_SECRET'); // .env.local에 없으면 서버가 켜지지 않음
+// 로그인이 이어지는 시간(초) — 토큰의 만료와 세션 키의 TTL을 같게
+const SESSION_SECONDS = 60 * 60; // 1시간
 
 // 요청 본문의 모양 — 칸을 빠뜨릴 수 있어 모두 ?
 interface AuthBody {
@@ -67,19 +70,33 @@ router.post('/login', loginLimiter, async (req, res) => {
     // email과 비밀번호 가운데 어느 쪽이 틀렸는지 알려 주지 않음
     throw httpError(401, '이메일 또는 비밀번호가 맞지 않습니다');
   }
-  // 토큰에 담을 것은 사람 번호만 — JWT_SECRET으로 서명, 1시간 뒤 만료
-  const payload: AuthUser = { id: user.id };
-  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '1h' });
+  // 세션 — 로그인할 때마다 새 세션 번호를 Redis에 1시간 (DAY60)
+  const sid = crypto.TODO 3();
+  await redis.set(`oz-cafe:session:${sid}`, String(user.id), {
+    expiration: { type: 'EX', value: SESSION_SECONDS },
+  });
+  // 토큰에는 사람 번호와 세션 번호 — 세션과 같은 시간 뒤 만료
+  const payload: AuthUser = { id: user.id, sid: sid };
+  const token = jwt.sign(payload, JWT_SECRET, {
+    expiresIn: SESSION_SECONDS,
+  });
   res.json({ data: { token: token } });
 });
 
-// ③ 내 정보 — GET /auth/me (requireAuth가 req.user를 채움)
+// ③ 내 정보 — GET /auth/me (requireAuth가 토큰 · 세션을 확인)
 router.get('/me', requireAuth, async (req, res) => {
-  const user = await User.findByPk(req.user!.id, { // !: requireAuth를 지나 user가 있음
+  // !: requireAuth를 지나 user가 있음
+  const user = await User.findByPk(req.user!.id, {
     attributes: ['id', 'email', 'name'], // password_hash는 빼고
   });
   if (!user) throw httpError(404, '사용자를 찾을 수 없습니다');
   res.json({ data: user });
+});
+
+// ④ 로그아웃 — POST /auth/logout (세션 키를 지움 — 같은 토큰도 401)
+router.post('/logout', requireAuth, async (req, res) => {
+  await redis.TODO 4(`oz-cafe:session:${req.user!.sid}`);
+  res.status(204).end();
 });
 
 export default router;

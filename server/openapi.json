@@ -9,7 +9,7 @@
   "tags": [
     { "name": "menus", "description": "메뉴" },
     { "name": "orders", "description": "주문 — 로그인 필요" },
-    { "name": "auth", "description": "회원가입 · 로그인" }
+    { "name": "auth", "description": "회원가입 · 로그인 · 로그아웃" }
   ],
   "paths": {
     "/": {
@@ -31,7 +31,15 @@
           }
         ],
         "responses": {
-          "200": { "description": "{ data: [메뉴] }" }
+          "200": {
+            "description": "{ data: [메뉴] } — 목록 전체를 Redis에 60초 동안 둠(max는 꺼낸 목록에서 거름)",
+            "headers": {
+              "X-Cache": {
+                "description": "MISS — MySQL에서 읽고 Redis에 둠, HIT — Redis에서 읽음",
+                "schema": { "type": "string", "enum": ["MISS", "HIT"] }
+              }
+            }
+          }
         }
       }
     },
@@ -42,7 +50,7 @@
         "summary": "메뉴 하나 — 처음 읽으면 Redis에 60초 동안 둠",
         "responses": {
           "200": {
-            "description": "{ data: 메뉴 } — 고친 값은 60초가 지나야 보임",
+            "description": "{ data: 메뉴 } — 메뉴를 고치면 그 캐시를 지움",
             "headers": {
               "X-Cache": {
                 "description": "MISS — MySQL에서 읽고 Redis에 둠, HIT — Redis에서 읽음",
@@ -56,6 +64,7 @@
       "patch": {
         "tags": ["menus"],
         "summary": "메뉴 값 고치기",
+        "description": "고치면 그 메뉴와 목록의 캐시를 지움",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "content": {
@@ -75,6 +84,7 @@
       "post": {
         "tags": ["menus"],
         "summary": "메뉴 사진 올리기 — png · jpg, 1MB까지",
+        "description": "사진 주소가 바뀌므로 그 메뉴와 목록의 캐시를 지움",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "content": {
@@ -163,6 +173,7 @@
       "post": {
         "tags": ["auth"],
         "summary": "로그인 — 15분 동안 5번 실패하면 429",
+        "description": "Redis에 세션(oz-cafe:session:세션 번호)을 1시간 동안 두고, 토큰에 id와 sid를 담음",
         "requestBody": {
           "content": {
             "application/json": {
@@ -190,6 +201,17 @@
           "200": { "description": "{ data: { id, email, name } }" },
           "401": { "$ref": "#/components/responses/Error" },
           "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "로그아웃 — Redis의 세션을 지움, 그 뒤 같은 토큰은 401",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "204": { "description": "로그아웃함 — 본문 없음" },
+          "401": { "$ref": "#/components/responses/Error" }
         }
       }
     }

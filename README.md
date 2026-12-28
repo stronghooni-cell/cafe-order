@@ -27,38 +27,32 @@ npm run dev
 - `server/.env.local`에 DAY59 수업에서 쓴 `REDIS_URL`도 있어야 합니다.
 - 데이터베이스에는 `db/cafe.sql`(DAY44) · `server/auth.sql`(DAY55) · `server/image.sql`(DAY56)을 실행해 둔 상태여야 합니다.
 
-## DAY59 — 화면에서 Redis 캐시 확인하기
+## DAY60 — 화면에서 캐시 무효화와 로그아웃 확인하기
 
-메뉴 하나(「자세히」)를 MySQL에서 읽으면 Redis에 60초 동안 두고, 그동안은 Redis에서 읽습니다. 「자세히」 화면에는 로그인한 사람에게만 보이는 「값 고치기」를 더했습니다(`src/components/PriceForm.jsx`).
+메뉴를 고치면 그 메뉴와 목록의 캐시를 지워 새 값이 바로 보이게 합니다. 로그인 세션은 Redis에 두어, 로그아웃한 토큰을 서버가 받지 않게 합니다.
 
-1. `server/.env.local`에 `REDIS_URL`을 더하고 노션 과제의 connect~6을 채운 뒤 API 서버를 켭니다. 터미널 1에 「Redis에 연결했습니다」가 찍히면 됩니다.
-2. 화면도 켜서 로그인하고, 문서(http://localhost:8081/docs)의 PATCH /menus/{id}를 보며 PATCH · 8을 채웁니다.
-
-| 자리 | 파일 | 채울 것 |
-|---|---|---|
-| PATCH | `src/components/PriceForm.jsx` | 메뉴 값 고치기의 메서드 |
-| price | `src/components/PriceForm.jsx` | 보낼 본문의 칸 이름 |
-
-3. 화면에서 차례로 해 보며 터미널 1을 봅니다. MySQL에서 읽을 때는 `Executing (default): SELECT …` 줄이 찍힙니다.
+1. 노션 과제의 TODO 1~6을 채우고 API 서버와 화면을 켠 뒤 로그인합니다.
+2. `src/App.jsx`의 TODO 7에 로그아웃의 주소를 적습니다. 문서(http://localhost:8081/docs)의 auth 묶음에 있습니다.
+3. 화면에서 차례로 해 보며 터미널 1을 봅니다.
 
 | 화면에서 하는 일 | 보이는 화면 | 터미널 1 |
 |---|---|---|
-| 아메리카노의 「자세히」 | 4000원 | SELECT 한 줄. MySQL에서 읽고 Redis에 둠 |
-| 「메뉴로」 → 60초 안에 다시 「자세히」 | 4000원 | 「자세히」를 누르면 `GET /menus/1`만 찍히고 SELECT가 없음. Redis에서 읽음 |
-| 이어서 새 값에 4200 → 「값 고치기」 | 「4200원으로 고쳤어요」인데 값은 4000원 그대로 | `PATCH /menus/1 200` 다음의 `GET /menus/1`에 SELECT가 없음 |
-| 「메뉴로」 | 목록의 값은 4200원 | 목록은 캐시하지 않아 SELECT |
-| 60초가 지난 뒤 다시 「자세히」 | 4200원 | SELECT |
+| 「장바구니」에 갔다가 60초 안에 「메뉴」 | 메뉴 일곱 | `GET /menus`만 찍히고 SELECT가 없음. 목록도 Redis에서 읽음 |
+| 아메리카노의 「자세히」 → 새 값에 4200 → 「값 고치기」 | 바로 4200원 | `PATCH /menus/1 200` 다음의 `GET /menus/1`에 SELECT. 캐시를 지워 MySQL에서 다시 읽음 |
+| 「메뉴로」 | 목록의 값도 4200원 | SELECT |
+| API 서버를 Ctrl + C로 끄고 다시 켠 뒤 화면을 새로고침 | 로그인이 그대로 | `GET /auth/me 200`(또는 304). 세션은 Redis에 있음 |
+| 「로그아웃」 | 오른쪽 위가 「로그인」으로 | `POST /auth/logout 204` |
 
-MySQL의 값은 바뀌었지만 Redis에 둔 사본은 60초가 지날 때까지 옛 값입니다. DAY60에서 고칩니다. 확인한 뒤에는 「값 고치기」로 4000원으로 되돌립니다.
+4. 로그아웃한 토큰을 서버가 받지 않는지 문서에서 확인합니다. POST /auth/login을 Execute해 받은 토큰을 Authorize에 넣고 GET /auth/me(200) → POST /auth/logout(204) → GET /auth/me를 차례로 Execute하면 마지막은 401 「로그인 세션이 없습니다. 다시 로그인하세요」입니다.
 
-어디서 읽었는지는 개발자 도구(F12)의 Network 탭에서도 볼 수 있습니다. 「자세히」를 누르고 목록의 `1`을 고르면 Response Headers에 `X-Cache: MISS`(MySQL) 또는 `X-Cache: HIT`(Redis)가 있습니다.
+확인한 뒤에는 「값 고치기」로 4000원으로 되돌립니다.
 
 ### 막힐 때
 
 | 보이는 글 | 볼 곳 |
 |---|---|
-| 고치자마자 4200원으로 보임 | Redis의 사본이 60초가 지나 지워진 뒤에 고쳤습니다. 「자세히」를 새로 연 뒤 바로 다른 값으로 고쳐 봅니다 |
-| price는 0보다 큰 숫자여야 합니다 | 서버가 본문에서 값을 찾지 못했습니다. price의 칸 이름 |
+| 「로그아웃」을 눌러도 터미널 1에 `POST /auth/logout`이 없음 | 화면에서는 로그아웃한 것처럼 보여도 서버의 세션은 남아 있습니다. TODO 7의 주소 |
+| 로그인이 풀려 있음 | 토큰은 1시간 동안만 쓰고, DAY60 전에 받은 토큰에는 세션 번호가 없습니다. 다시 로그인합니다 |
 | 불러오지 못했습니다 — Failed to fetch | API 서버가 꺼져 있습니다. 터미널 1에서 `npm run dev`. 켜져 있으면 주소창이 http://localhost:5173 인지 봅니다 |
 | Port 5173 is already in use | 다른 개발 서버가 5173을 쓰고 있습니다. 그 터미널에서 Ctrl + C로 끈 뒤 다시 켭니다 |
 | 토큰이 만료되었습니다 | 토큰은 1시간 동안만 씁니다. 로그아웃한 뒤 다시 로그인 |
@@ -101,3 +95,4 @@ MySQL의 값은 바뀌었지만 Redis에 둔 사본은 60초가 지날 때까지
 - [x] DAY57 오류 응답 정리와 로그인 시도 제한 — server(TypeScript) : httpError · express-rate-limit · morgan, 오류의 모양 HttpError
 - [x] DAY58 OpenAPI 명세와 Swagger UI — server(TypeScript) : openapi.json · /docs, 화면(src) : 메뉴 · 로그인 · 주문을 API 서버로(api.ts)
 - [x] DAY59 메뉴를 Redis에 캐시하기 — server(TypeScript) : node-redis 연결(REDIS_URL은 env()) · 메뉴 하나 Cache-Aside(60초) · X-Cache, 화면(src) : 메뉴 값 고치기
+- [ ] DAY60 캐시 무효화와 Redis 세션 — server(TypeScript) : 메뉴 목록 캐시 · 고친 뒤 캐시 지우기 · 로그인 세션(토큰에 sid) · 로그아웃, 화면(src) : 로그아웃이 서버의 세션도 지움
