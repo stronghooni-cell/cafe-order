@@ -71,7 +71,7 @@ router.post('/login', loginLimiter, async (req, res) => {
     throw httpError(401, '이메일 또는 비밀번호가 맞지 않습니다');
   }
   // 세션 — 로그인할 때마다 새 세션 번호를 Redis에 1시간 (DAY60)
-  const sid = crypto.TODO 3();
+  const sid = crypto.randomUUID();
   await redis.set(`oz-cafe:session:${sid}`, String(user.id), {
     expiration: { type: 'EX', value: SESSION_SECONDS },
   });
@@ -95,7 +95,7 @@ router.get('/me', requireAuth, async (req, res) => {
 
 // ④ 로그아웃 — POST /auth/logout (세션 키를 지움 — 같은 토큰도 401)
 router.post('/logout', requireAuth, async (req, res) => {
-  await redis.TODO 4(`oz-cafe:session:${req.user!.sid}`);
+  await redis.del(`oz-cafe:session:${req.user!.sid}`);
   res.status(204).end();
 });
 

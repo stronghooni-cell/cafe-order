@@ -19,7 +19,7 @@ const LIST_KEY = 'oz-cafe:menus';
 
 // 캐시 무효화 — 메뉴를 고친 뒤 그 메뉴와 목록의 캐시를 지움 (DAY60)
 async function clearMenuCache(id: number) {
-  await redis.del([`oz-cafe:menu:${id}`, TODO 5]);
+  await redis.del([`oz-cafe:menu:${id}`, LIST_KEY]);
 }
 
 // 요청 본문의 모양 — 보내는 쪽이 칸을 빠뜨릴 수 있어 ?(없을 수 있음)
@@ -79,7 +79,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
   }
   menu.price = price;
   await menu.save(); // 바뀐 칸만 UPDATE
-  await TODO 6(Number(req.params.id)); // 고친 값이 바로 보이게
+  await clearMenuCache(Number(req.params.id)); // 고친 값이 바로 보이게
   res.json({ data: menu });
 });
 

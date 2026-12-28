@@ -26,7 +26,7 @@ declare global {
 
 const JWT_SECRET = env('JWT_SECRET'); // .env.local에 없으면 서버가 켜지지 않음
 
-export default TODO 1 function requireAuth(
+export default async function requireAuth(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -58,7 +58,7 @@ export default TODO 1 function requireAuth(
 
   // 세션 확인 — 로그아웃했거나 Redis에서 사라진 세션이면 401 (DAY60)
   const key = `oz-cafe:session:${payload.sid}`;
-  const found = await redis.TODO 2(key); // 1 또는 0
+  const found = await redis.exists(key); // 1 또는 0
   if (!found) {
     throw unauthorized('로그인 세션이 없습니다. 다시 로그인하세요');
   }
